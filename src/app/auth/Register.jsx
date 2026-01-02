@@ -3,21 +3,71 @@ import CustomInput from "../../components/CustomInput";
 import CustomButton from "../../components/CustomButton";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
+import toast from "react-hot-toast";
+import { useNavigate } from "react-router";
+import { LONG_LIVE_TOKEN } from "../../constants/constants";
+import { api } from "../../config/axios";
+import { setCookie } from "../../utils/utils";
 
 const Register = () => {
+  const navigate = useNavigate();
+
   const RegisterForm = z.object({
-    firstName: z.string().nonempty("First name is required").min(2, "First name should atleast have 2 characters"),
-    lastName: z.string().nonempty("Last name is required").min(2, "Last name should atleast have 2 characters"),
+    firstName: z
+      .string()
+      .nonempty("First name is required")
+      .min(2, "First name should atleast have 2 characters"),
+    lastName: z
+      .string()
+      .nonempty("Last name is required")
+      .min(2, "Last name should atleast have 2 characters"),
     email: z.email(),
-    phone: z.string().nonempty("Phone number is required").length(10, "Phone number should have 10 digits"),
-    password: z.string().nonempty("Password should not be empty").min(8, "Password should atleast 8 characters"),
-  })
-  const { register, handleSubmit, formState: {errors}} = useForm({
-    resolver:zodResolver(RegisterForm)
+    phone: z
+      .string()
+      .nonempty("Phone number is required")
+      .length(10, "Phone number should have 10 digits"),
+    password: z
+      .string()
+      .nonempty("Password should not be empty")
+      .min(8, "Password should atleast 8 characters"),
   });
-  console.log(errors)
-  const onSubmit = (data) => {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(RegisterForm),
+  });
+  console.log(errors);
+  const onSubmit = async (data) => {
     console.log(data);
+    const postObj = {
+      first_name: data.firstName,
+      last_name: data.lastName,
+      phone_number: data.phone,
+      email: data.email,
+      password: data.password,
+    };
+    console.log(postObj);
+    try {
+      const response = await api({
+        method: "POST",
+        data: postObj,
+        url: "/register",
+      });
+      if (response.status === 200) {
+        console.log(response.data.data.token);
+        // store token cookie
+        setCookie(LONG_LIVE_TOKEN, response.data.data.token, 1);
+        // navigate dashboard
+        navigate("/");
+      }
+    } catch (err) {
+      //handle error
+      if (err.response && err.response.status == 400) {
+        toast.error(err.response.data.data);
+      }
+    }
   };
   return (
     <div className="authincation">

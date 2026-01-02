@@ -3,18 +3,54 @@ import CustomButton from "../../components/CustomButton";
 import CustomInput from "../../components/CustomInput";
 import { useForm } from "react-hook-form";
 import z from "zod";
+import { api } from "../../config/axios";
+import { setCookie } from "../../utils/utils";
+import { useNavigate } from "react-router";
+import toast from "react-hot-toast";
+import { LONG_LIVE_TOKEN } from "../../constants/constants";
 
 export const Login = () => {
-    const RegisterForm = z.object({
-        Email: z.email(),
-        password: z.string().nonempty("Password should not be empty").min(8, "Password should atleast 8 characters"),
+  const navigate = useNavigate();
+  const RegisterForm = z.object({
+    Email: z.email(),
+    password: z
+      .string()
+      .nonempty("Password should not be empty")
+      .min(8, "Password should atleast 8 characters"),
+  });
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(RegisterForm),
+  });
+  console.log(errors);
+  const onSubmit = async (data) => {
+    const postObj = {
+      email: data.Email, 
+      password: data.password
+    }
+    try{
+      const response = await api({
+        method: "POST",
+        data: postObj,
+        url: "/login"
       })
-      const { register, handleSubmit, formState: {errors}} = useForm({
-      resolver:zodResolver(RegisterForm)
-    });
-    console.log(errors)
-  const onSubmit = (data) => {
-    console.log(data);
+      if(response.status === 200){
+        console.log(response.data.data.token)
+        // store token cookie
+        setCookie(LONG_LIVE_TOKEN, response.data.data.token, 1)
+        // navigate dashboard
+        navigate("/")
+      }
+    }catch(err){
+      //handle error
+      if(err.response && err.response.statu == 400){
+        toast.error(err.response.data.data)
+      }
+    }
+
   };
   return (
     <div className="authincation">

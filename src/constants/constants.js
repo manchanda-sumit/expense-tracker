@@ -1,0 +1,1 @@
+export const LONG_LIVE_TOKEN = "LONG_LVIE_TOKEN"
