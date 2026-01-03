@@ -3,7 +3,7 @@ import 'bootstrap/dist/js/bootstrap.bundle.min';
 import './App.css'
 import AppRoutes from './routes/AppRoutes';
 import { Toaster } from 'react-hot-toast';
-
+import 'remixicon/fonts/remixicon.css'
 function App() {
 
   return (

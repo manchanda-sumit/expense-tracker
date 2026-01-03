@@ -1,3 +1,5 @@
+import toast from "react-hot-toast";
+
 export const setCookie = (name, value, days) => {
     const date = new Date();
     date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000))
@@ -14,4 +16,14 @@ export const getCookie = (name) => {
         }
     }
     return null;
+}
+
+export const deleteCookie = (name) => {
+    document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
+}
+
+export const errorHandler = (err) => {
+    if(err.response && err.response.status == 400){
+        toast.error(err.response.data.data)
+    }
 }

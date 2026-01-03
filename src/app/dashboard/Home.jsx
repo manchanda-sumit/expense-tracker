@@ -11,5 +11,5 @@ export const Home = () => {
             </div>
             /* Content of the page */
         </div>
-    )
+    )   
 }
